@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>奶龙 · 新版动作预览</title>
+<style>
+body{margin:4vw auto;max-width:1100px;padding:0 18px;background:#142233;color:#fff;font:16px system-ui}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:24px;margin:0 auto 0 0}
+button{font:inherit;border:none;border-radius:8px;background:#ffd363;padding:9px 18px;cursor:pointer}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+article{border-radius:14px;background:#27394b;text-align:center;padding:8px 0 15px;overflow:hidden}
+div{margin:auto;width:95%;aspect-ratio:1;background-size:300% 200%;background-repeat:no-repeat}
+@media(max-width:720px){main{grid-template-columns:repeat(2,1fr)}}
+</style>
+<header><h1>奶龙 · 新版动作预览</h1><button id="speed">半速</button><button id="toggle">暂停</button></header>
+<main></main>
+<script>
+const clips = [
+  ['向上走',165,'v4 v3 v4* v3'], ['向下走',165,'v1 v0 v1* v0'],
+  ['向左走',165,'s0* s1* s2* s1*'], ['向右走',165,'s0 s1 s2 s1'],
+  ['向上跑',100,'v5 v4* v5* v4'], ['向下跑',100,'v2 v1 v2* v1*'],
+  ['向左跑',100,'s3* s4* s3* s5*'], ['向右跑',100,'s3 s4 s3 s5'],
+  ['直拳',140,'f0 f0 f1 f1 f0'], ['冲拳',130,'s3 s4 f0 f2 f2 f0'],
+  ['踢击',135,'f0 f3 f4 f4 f5 f0'], ['滑铲',140,'s3 d0 d1 d2 d2 d1 d0'],
+  ['受伤',180,'f0 e4* e4* f0'], ['倒地',210,'f0 p1 p2 e3 e3 e3 e3'],
+  ['金刚推掌',160,'f0 p3 p3 f0'], ['笑到定身',170,'v0 e5 e5 e5 v0'],
+  ['范围攻击',180,'f0 p5 p5 f0'], ['惊讶',250,'v0 p1 p1 v0'],
+  ['捧腹大笑',270,'e0 e0 e1 e1 e0 e1'], ['笑倒在地',240,'e0* e1* e0* e2 e3 e3 e3'],
+  ['跳跃',110,'j0 j1 j2 j3 j3 j4 j5 v0'], ['正背待机',900,'v0 v3']
+];
+const sheets = {j:'jump',v:'vertical',s:'side',f:'fight',d:'slide',p:'special',e:'expressions'};
+const animations = clips.map(([name, duration, sequence]) => {
+  const card = document.createElement('article');
+  const sprite = document.createElement('div');
+  card.append(sprite, name);
+  document.querySelector('main').append(card);
+  const frames = sequence.split(' ');
+  let last;
+  return time => {
+    const frame = frames[Math.floor(time / duration) % frames.length];
+    if (last === frame) return;
+    last = frame;
+    const index = Number(frame[1]);
+    sprite.style.backgroundImage = 'url(' + sheets[frame[0]] + '.png)';
+    // The reclining pose extends slightly into the adjacent cell.
+    const x = frame === 'e3' ? 2.5 : frame.startsWith('e4') ? 52 : index % 3 * 50;
+    sprite.style.backgroundPosition = x + '% ' + (index >= 3 ? 100 : 0) + '%';
+    sprite.style.transform = frame.endsWith('*') ? 'scaleX(-1)' : '';
+  };
+});
+let paused = false, slow = false, elapsed = 0, previous = performance.now();
+document.querySelector('#toggle').onclick = event => {
+  paused = !paused;
+  event.target.textContent = paused ? '继续' : '暂停';
+};
+document.querySelector('#speed').onclick = event => {
+  slow = !slow;
+  event.target.textContent = slow ? '正常速度' : '半速';
+};
+function tick(now) {
+  if (!paused) elapsed += (now - previous) * (slow ? 0.5 : 1);
+  previous = now;
+  animations.forEach(render => render(elapsed));
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</html>
