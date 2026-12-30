@@ -43,9 +43,8 @@ Node.js 下载地址：https://nodejs.org/
 适用于 Windows、macOS 和 Linux。
 
 ```bash
-# 将下面两项替换为实际仓库地址和项目目录
-git clone <仓库地址>
-cd <项目目录>
+git clone https://github.com/cmj665/SuperNaiwajiang-.git
+cd SuperNaiwajiang-
 
 # 按 package-lock.json 安装一致版本的依赖
 npm ci
@@ -136,6 +135,30 @@ npm run preview
 
 `dist/` 已被 Git 忽略，应在发布或 CI 流程中重新生成，不需要提交到源码仓库。
 
+### 发布到 Cloudflare Workers
+
+项目根目录的 `wrangler.jsonc` 已将 `dist/` 配置为静态资源目录，Worker 名称为 `supernaiwajiang`，无需编写服务端代码。
+
+推荐通过 GitHub 自动发布：
+
+1. 在 Cloudflare 控制台打开 **Workers & Pages**，选择 **Create application**，再选择 **GitHub**。
+2. 授权 Cloudflare 访问 GitHub，并选择 `cmj665/SuperNaiwajiang-` 仓库。
+3. 生产分支选择 `main`，构建命令填写 `npm run build`，部署命令填写 `npx wrangler deploy`，项目根目录留空。
+4. 点击 **Save and Deploy**。部署成功后，Cloudflare 会提供 `workers.dev` 子域名。
+5. 以后推送到 `main` 分支时，Cloudflare 会自动重新构建并发布。
+
+也可以从本地手动发布：
+
+```bash
+# 首次使用时登录 Cloudflare
+npx wrangler login
+
+# 构建并发布
+npm run deploy
+```
+
+Cloudflare 的登录信息和本地状态保存在用户目录或 `.wrangler/` 中，不应提交到仓库。
+
 ## 项目结构
 
 ```text
@@ -157,6 +180,7 @@ superliulanghan/
 ├─ package.json               # 项目依赖与运行脚本
 ├─ package-lock.json          # 依赖锁定文件，应提交
 ├─ tsconfig.json              # TypeScript 配置
+├─ wrangler.jsonc             # Cloudflare Workers 静态托管配置
 ├─ start.bat                  # Windows 一键启动脚本
 └─ .gitignore                 # 本地文件忽略规则
 ```
